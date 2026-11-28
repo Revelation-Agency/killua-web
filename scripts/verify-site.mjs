@@ -95,7 +95,7 @@ for (const [route, html] of pages) {
     const consent = form.match(/<label class="consent"[\s\S]*?<\/label>/)?.[0] ?? '';
     if (!/href="\/privacy\/"/.test(consent)) fail(`${route}: consent does not link the privacy policy`);
     if (!/href="\/(solar|roofing)\/sms\/"/.test(consent)) fail(`${route}: consent does not link the texting terms`);
-    for (const need of ['Message frequency varies', 'Message and data rates may apply', 'STOP', 'HELP', 'Consent is not a condition of purchase', 'Killua Energy'])
+    for (const need of ['Message frequency varies', 'Message and data rates may apply', 'STOP', 'HELP', 'Consent is not a condition of purchase', 'Killua Home'])
       if (!consent.includes(need)) fail(`${route}: consent text missing "${need}"`);
     for (const h of HIDDEN)
       if (!new RegExp(`<input type="hidden" name="${h}"`).test(form)) fail(`${route}: hidden field ${h} missing`);

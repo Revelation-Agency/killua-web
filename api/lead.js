@@ -59,7 +59,7 @@ export const CONTRACT = [
  * fails the build if the page wording and this copy ever drift apart.
  */
 export const CONSENT_SENTENCE =
-  'I agree to receive calls and text messages from Killua Energy at the number I gave, about my estimate, appointments and project, including messages sent by automated technology. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase.';
+  'I agree to receive calls and text messages from Killua Home at the number I gave, about my estimate, appointments and project, including messages sent by automated technology. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of purchase.';
 const ROOFING = ['roof_replacement', 'roof_repair', 'roof_inspection'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

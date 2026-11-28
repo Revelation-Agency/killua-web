@@ -246,7 +246,7 @@ assert.equal(r.status, 200);
 let last = received.at(-1).body;
 assert.equal(last.ad_consent, 'denied', 'GPC must force advertising off server-side');
 assert.equal(last.lead_id, id, 'lead_id must equal the submission id');
-assert.match(last.consent_text, /^I agree to receive calls and text messages from Killua Energy/);
+assert.match(last.consent_text, /^I agree to receive calls and text messages from Killua Home/);
 assert.match(last.consent_privacy_url, /\/privacy\/$/);
 await post({ ...good, event_id: id });
 assert.equal(received.at(-1).body.lead_id, id, 'a retry must reuse the same lead_id');

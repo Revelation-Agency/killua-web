@@ -47,7 +47,7 @@ const cfg = {
   gadsLeadLabel: env.PUBLIC_GOOGLE_ADS_LEAD_LABEL || '',
   mapsKey: env.PUBLIC_GOOGLE_MAPS_KEY || '',
 };
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://killua-web-eta.vercel.app').href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://www.killuahome.com').href;
 const socialImage = await getImage({ src: socialPhoto, width: 1200, format: 'jpg', quality: 75 });
 const ld = {
   '@context': 'https://schema.org',
@@ -85,7 +85,7 @@ const callIcon =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="Killua Energy" />
+    <meta property="og:site_name" content={site.brand} />
     <meta property="og:image" content={new URL(socialImage.src, canonical).href} />
     <meta property="og:image:alt" content="A solar-powered California home at twilight" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -125,7 +125,7 @@ const callIcon =
     <section class="cookie" id="cookie" role="dialog" aria-labelledby="cookie-title" aria-live="polite" hidden>
       <h2 id="cookie-title" tabindex="-1">Cookies on this site</h2>
       <p>
-        We use cookies to see which ads and pages bring people to us, and to show Killua Energy ads on
+        We use cookies to see which ads and pages bring people to us, and to show Killua Home ads on
         Facebook, Instagram, TikTok and Google. You can turn them off any time. <a href="/privacy/">Privacy Policy</a>
       </p>
       <p class="gpc" data-gpc hidden>Your browser sent a Global Privacy Control signal, so advertising cookies stay off.</p>
