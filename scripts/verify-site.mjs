@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const DIST = 'dist';
-const NOT_MARKETING = ['solar', 'roofing', 'recruiting', 'maintenance', 'company', 'cockpit', 'dashboard'];
+const NOT_MARKETING = ['solar', 'roofing', 'recruiting', 'maintenance', 'company', 'cockpit', 'dashboard', 'brand'];
 const HIDDEN = [
   'form_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'gclid', 'fbclid', 'ttclid', 'landing_page', 'referrer', 'submitted_at',
@@ -49,6 +49,18 @@ if (!existsSync(DIST)) {
   console.error('dist/ not found. Run `npm run build` first.');
   process.exit(1);
 }
+
+// The client guide belongs to authenticated previews. Its SVGs also serve
+// the public marketing site, so only the HTML route is preview-only.
+const guideFile = join(DIST, 'brand/index.html');
+if (process.env.VERCEL_ENV === 'preview' && !existsSync(guideFile)) fail('/brand/: missing preview guide');
+if (process.env.VERCEL_ENV === 'production' && existsSync(guideFile)) fail('/brand/: guide in production');
+if (existsSync(guideFile) && !readFileSync(guideFile, 'utf8').includes('content="noindex, nofollow"'))
+  fail('/brand/: missing noindex, nofollow');
+if (!readFileSync(join(DIST, 'robots.txt'), 'utf8').split(/\r?\n/).includes('Disallow: /brand/'))
+  fail('/robots.txt: missing /brand/ exclusion');
+if (readFileSync(join(DIST, 'sitemap.xml'), 'utf8').includes('/brand/'))
+  fail('/sitemap.xml: private guide listed');
 
 const pages = new Map();
 for (const f of walk(DIST).filter((f) => f.endsWith('index.html'))) {

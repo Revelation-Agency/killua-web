@@ -1,0 +1,180 @@
+---
+import '../../styles/site.css';
+import '../../styles/premium.css';
+import '../../styles/kinetic.css';
+import '../../styles/polish.css';
+import Photo from '../../components/site/Photo.astro';
+
+// Vercel protects preview deployments. Production builds keep the existing
+// public SVGs, but do not generate the client guide or an alternate guide URL.
+export function getStaticPaths() {
+  return process.env.VERCEL_ENV === 'preview' || import.meta.env.DEV
+    ? [{ params: { guide: undefined } }]
+    : [];
+}
+
+const brands = [
+  { slug: 'killua-home', name: 'Killua Home', audience: 'Residential' },
+  { slug: 'killua-energy', name: 'Killua Energy', audience: 'Commercial' },
+];
+const finishes = [
+  { suffix: '', label: 'Dark lettering on light', dark: false },
+  { suffix: '-light', label: 'Light lettering on dark', dark: true },
+];
+const colors = [
+  ['Hot red', '#FF3B36', 'Top of the button and logo gradients'],
+  ['Red', '#E33B32', 'Primary button midpoint'],
+  ['Deep red', '#B82A23', 'Button base and eyebrow text'],
+  ['Night', '#101315', 'Dark surfaces'],
+  ['Ink', '#172023', 'Headings and body text'],
+  ['Secondary ink', '#596366', 'Supporting copy'],
+  ['Stucco', '#F4F3EE', 'Page background'],
+  ['Paper', '#FBFBF7', 'Light section and button backgrounds'],
+];
+const sections = [
+  ['logos', 'Logos'], ['color', 'Color'], ['type', 'Typography'],
+  ['buttons', 'Buttons'], ['photography', 'Photography'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Logo downloads, color values, typography and photography for Killua Home client materials." />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Brand guidelines | Killua Home</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#guide">Skip to guidelines</a>
+    <header class="mast">
+      <div class="shell mast-inner">
+        <img src="/brand/killua-home.svg" alt="Killua Home" width="138" height="47" />
+        <nav aria-label="Guide sections">
+          {sections.map(([id, title]) => <a href={'#' + id}>{title}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="guide">
+      <section class="cover">
+        <div class="cover-photo"><Photo name="hero-twilight" alt="A California solar home with warmly lit windows at twilight" priority sizes="100vw" widths={[480,768,1200,1672]} quality={70} /></div>
+        <div class="cinema-shade"></div>
+        <div class="shell cover-copy">
+          <p class="eyebrow">KILLUA HOME</p>
+          <h1>Brand<br />guidelines</h1>
+        </div>
+      </section>
+      <div class="shell">
+        <section id="logos" class="chapter">
+          <h2>Logos</h2>
+          <p class="intro">Choose the name for the audience, then download the SVG that suits the background.</p>
+          {brands.map(({ slug, name, audience }) => <div class="logo-group">
+            <h3>{name} <small>{audience}</small></h3>
+            <div class="pair">
+              {finishes.map(({ suffix, label, dark }) => {
+                const file = slug + suffix + '.svg';
+                return <figure>
+                  <div class:list={['logo-field', { dark }]}><img src={'/brand/' + file} alt={name + ' with ' + (dark ? 'light' : 'dark') + ' lettering'} width="300" height="103" /></div>
+                  <figcaption><strong>{label}</strong><a href={'/brand/' + file} download={file}>Download {file}</a></figcaption>
+                </figure>;
+              })}
+            </div>
+          </div>)}
+          <aside><strong>To be confirmed</strong><p>The homepage FAQ currently includes commercial work under Killua Home. Confirm the public FAQ wording against the residential and commercial split above.</p></aside>
+          <div class="pair notes">
+            <div><h3>Do</h3><p>Scale the whole SVG proportionally. Keep the space inside the SVG when placing it next to text. The site header centers the logo in a row with a 1rem gap between items.</p></div>
+            <div><h3>Don’t</h3><p>Don’t stretch the logo, crop its edges, recolor the lettering or detach the symbol. These changes alter the supplied artwork.</p></div>
+          </div>
+          <aside><strong>To be confirmed</strong><p>Minimum clear space on all four sides and the smallest approved reproduction size. The header spacing is a web example.</p></aside>
+        </section>
+        <section id="color" class="chapter">
+          <h2>Color</h2>
+          <p class="intro">On the website, red draws attention to the primary action. Light surfaces carry dark type.</p>
+          <div class="swatches">
+            {colors.map(([name, hex, role]) => <figure><div class="chip" style={{ backgroundColor: hex }}></div><figcaption><strong>{name}</strong><span>{hex}</span><small>{role}</small></figcaption></figure>)}
+          </div>
+          <p class="detail"><strong>Inside the SVGs</strong> · The symbol runs from #FF3B36 to #D12020. The lettering is #2B2B2B in the dark version and #F3ECE1 in the light version.</p>
+        </section>
+        <section id="type" class="chapter">
+          <h2>Typography</h2>
+          <p class="intro">The website uses self-hosted Archivo, a variable sans serif with weights from 100 to 900. Its headings use a narrower width than its body copy.</p>
+          <dl class="type-list">
+            <div><dt>Homepage headline</dt><dd><span class="hero-type">Your home.</span><small>Archivo 600 · 90% width · 0.98 line height · −0.065em tracking · 59.2px at 390px wide and 112.32px at 1440px</small></dd></div>
+            <div><dt>Section heading</dt><dd><span class="section-type">Under one roof.</span><small>Archivo 650 · 90% width · 1.02 line height · −0.055em tracking · 38.4px at 390px wide and 67.68px at 1440px</small></dd></div>
+            <div><dt>Body copy</dt><dd><p>Solar. Storage. Roofing. One local team.</p><small>Archivo 400 · 1rem · 1.7 line height</small></dd></div>
+            <div><dt>Eyebrow</dt><dd><span class="eyebrow">THE WHOLE HOME</span><small>Archivo 650 · 0.58rem on phones and 0.65rem on desktop · uppercase · 0.16em tracking</small></dd></div>
+          </dl>
+        </section>
+        <section id="buttons" class="chapter">
+          <h2>Buttons</h2>
+          <p class="intro">The standard button uses Archivo 650 at 0.88rem, a 3.5rem minimum height and 4px corners.</p>
+          <div class="pair">
+            <figure><div class="btn-field"><a class="btn btn-red" href="#logos">Download a logo <span aria-hidden="true">↓</span></a></div><figcaption><strong>Primary action</strong><span>White lettering (#FFFFFF) on a red gradient with the middle stop at 55%.</span></figcaption></figure>
+            <figure><div class="btn-field dark"><a class="btn btn-light" href="#photography">View photography <span aria-hidden="true">↓</span></a></div><figcaption><strong>Light button on dark</strong><span>Paper fill and ink lettering, as used over the neighborhood photograph.</span></figcaption></figure>
+          </div>
+        </section>
+        <section id="photography" class="chapter">
+          <h2>Photography</h2>
+          <p class="intro">Start with the home, then move in close. The site pairs wide California exteriors in warm evening light with details of the work. It describes these scenes as illustrative.</p>
+          <div class="pair photos">
+            <figure><Photo name="fresno-street" alt="Illustrative Central Valley street in warm evening light" /><figcaption><strong>Neighborhood view</strong><span>Keep the homes and street in the frame to show where the work takes place.</span></figcaption></figure>
+            <figure><Photo name="solar-repair" alt="Illustrative close-up of gloved hands checking solar panel connections" /><figcaption><strong>Work detail</strong><span>Frame the hands and the connection closely enough to see the task.</span></figcaption></figure>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="shell guide-footer"><span>Killua Home</span><a href="#top">Back to top ↑</a></footer>
+  </body>
+</html>
+
+<style>
+  .mast, .logo-field, .btn-field { background: var(--paper); }
+  .mast-inner, nav, .guide-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .mast-inner { padding-block: 1rem; }
+  nav { flex-wrap: wrap; gap: .4rem 1.65rem; }
+  nav a, .guide-footer a { font-size: .875rem; font-weight: 600; text-underline-offset: .3em; }
+  nav a { text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  .cover { position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: var(--paper); }
+  .cover-photo { position: absolute; inset: 0; z-index: -2; }
+  .cover-photo :global(img) { height: 100%; width: 100%; object-fit: cover; object-position: 65% 55%; }
+  .cover-copy { padding-block: clamp(4rem, 9vw, 9rem); }
+  .cover-copy .eyebrow { color: inherit; }
+  .cover h1, .hero-type { font-weight: 600; font-stretch: 90%; letter-spacing: -.065em; line-height: .98; }
+  .cover h1 { font-size: clamp(3.7rem, 7.8vw, 8.7rem); }
+  .chapter { padding-block: clamp(3rem, 5vw, 5rem); border-bottom: 1px solid var(--line-strong); scroll-margin-top: 1rem; }
+  .intro { max-width: 60ch; margin: 1rem 0 2rem; color: var(--ink-2); }
+  .pair, .swatches { display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 1rem; }
+  figure, dd, dl { margin: 0; }
+  .logo-group + .logo-group { margin-top: 2rem; }
+  .logo-group h3 { margin-bottom: 1rem; }
+  .logo-group h3 small { margin-left: .5rem; font-weight: 400; }
+  small { font-size: .875rem; letter-spacing: normal; color: var(--ink-2); }
+  .logo-field, .btn-field { min-height: 10rem; display: grid; place-items: center; padding: 1.5rem; }
+  .logo-field img { width: min(72%, 16rem); height: auto; }
+  .dark { background: var(--night); color: var(--paper); }
+  figcaption { display: grid; gap: .15rem; padding-top: .7rem; line-height: 1.45; }
+  figcaption a { width: fit-content; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .notes { margin-top: 2rem; }
+  .notes p { margin: .75rem 0 0; max-width: 56ch; }
+  aside { margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 3px solid var(--red-deep); background: var(--paper); }
+  aside p { margin: .25rem 0 0; max-width: 78ch; }
+  .chip { height: clamp(4rem, 7vw, 6rem); border: 1px solid var(--line); }
+  .detail { margin: 2rem 0 0; max-width: 75ch; }
+  .type-list > div { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; border-top: 1px solid var(--line); padding-block: 1.25rem; }
+  dt { font-weight: 600; }
+  dd small { display: block; margin-top: .4rem; }
+  dd p { margin: 0; }
+  .hero-type { font-size: clamp(3.7rem, 7.8vw, 8.7rem); }
+  .section-type { font-size: clamp(2.4rem, 4.7vw, 4.7rem); font-weight: 650; font-stretch: 90%; line-height: 1.02; letter-spacing: -.055em; }
+  .photos :global(img) { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+  .guide-footer { padding-block: 2rem; }
+  @media (max-width: 44rem) {
+    .mast-inner { align-items: flex-start; flex-direction: column; }
+    nav { gap: .3rem 1rem; }
+    .pair, .type-list > div { grid-template-columns: minmax(0, 1fr); }
+    .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
