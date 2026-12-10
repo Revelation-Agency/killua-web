@@ -1,0 +1,43 @@
+---
+import Site from '../../layouts/Site.astro';
+import Photo from '../../components/site/Photo.astro';
+---
+<Site title="Solar sales reps | Killua Home" description="Explore the rep relationship with Killua Home. Start with an intro call, then learn how registration and onboarding work." variant="go" darkHeader motion={false} quoteHref="#booking" quoteLabel="Book an intro call">
+  <section class="page-hero recruiting">
+    <div class="shell">
+      <div class="intro">
+        <h1>Sell solar with Killua Home</h1>
+        <p class="lede">Already working with solar customers? Meet the team and talk through how you’d work with Killua Home as a sales rep.</p>
+        <a class="btn btn-red" href="#booking">Book an intro call</a>
+      </div>
+      <div class="photo"><Photo name="solar-home" alt="Solar panels on a residential roof" priority sizes="(min-width: 64rem) 46vw, 92vw" /></div>
+    </div>
+  </section>
+  <section class="shell details" aria-labelledby="getting-started">
+    <div>
+      <h2 id="getting-started">Before your first sale</h2>
+      <ol>
+        <li><strong>Meet the team.</strong> Use the intro call to talk about selling with Killua Home and ask questions about the rep agreement.</li>
+        <li><strong>Sign and register.</strong> You’ll receive the agreement and W-9 together for e-signature. Killua checks your Home Improvement Salesperson registration and files the employment notification before you sell.</li>
+        <li><strong>Get ready to sell.</strong> Work through the rep guide and complete the onboarding checklist.</li>
+      </ol>
+    </div>
+    <section id="booking" tabindex="-1" aria-labelledby="booking-title">
+      <h2 id="booking-title">Intro call</h2>
+      <p>Booking calendar goes here (to be confirmed)</p>
+    </section>
+  </section>
+</Site>
+<style>
+  .intro { display: grid; justify-items: start; gap: 1.35rem; }
+  .intro p, #booking p { margin: 0; }
+  .recruiting .photo { aspect-ratio: 4 / 3; }
+  .details { display: grid; gap: 2rem; padding-block: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .details h2 { font-size: clamp(1.75rem, 3.5vw, 2.65rem); }
+  ol { padding-inline-start: 1.45rem; margin-bottom: 0; }
+  li { padding: .6rem 0 .6rem .4rem; }
+  li::marker { color: var(--red-deep); font-weight: 750; }
+  #booking { scroll-margin-block: 6rem; padding: clamp(1.35rem, 3vw, 2.25rem); background: var(--paper); border-top: 4px solid var(--red); }
+  #booking p { margin-top: 1rem; }
+  @media (min-width: 52rem) { .details { grid-template-columns: 3fr 2fr; gap: 8%; } }
+</style>

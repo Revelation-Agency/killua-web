@@ -1,0 +1,115 @@
+---
+import topics from '../../../data/rep-guide.json';
+import '../../../styles/site.css';
+
+export function getStaticPaths() {
+  return [undefined, ...topics.map(t => t.slug)].map(topic => ({ params: { topic } }));
+}
+const base = '/reps/how-killua-works/';
+const current = topics.find(t => t.slug === Astro.params.topic);
+const record = current ?? topics[0]; // Authenticate a topic before revealing the index.
+const groups = [...new Set(topics.map(t => t.group))];
+const title = current?.title ?? 'How Killua Works';
+const position = topics.indexOf(record);
+const next = topics[position + 1];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content={`Read ${title} in the private Killua Home rep guide.`} />
+    <title>{title} | Killua Home rep guide</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <header><div class="shell mast"><img src="/brand/killua-home-light.svg" alt="Killua Home" width="150" height="52" /><span>Rep guide</span></div></header>
+    <main class="shell guide" data-guide data-iv={record.iv} data-body={record.body} data-slug={record.slug}>
+      {current && <a hidden data-private-link class="back" href={base}>← How Killua Works</a>}
+      <h1>{title}</h1>
+      <p id="locked" role="status">Open the private review link to read this guide.</p>
+      <noscript>Enable JavaScript to open the private guide.</noscript>
+      <div hidden id="unlocked">
+        {current ? (
+          <article>
+            <div id="copy"></div>
+            <aside id="pending" hidden aria-labelledby="pending-title"><h2 id="pending-title">To be confirmed</h2><ul></ul></aside>
+            <nav aria-label="Continue reading" class="continue">
+              <a data-private-link href={next ? base + next.slug + '/' : base}>{next ? 'Next: ' + next.title : 'Back to all topics'} →</a>
+            </nav>
+          </article>
+        ) : (
+          <nav class="topics" aria-label="Guide topics">
+            {groups.map(group => <section><h2>{group}</h2><ul>{topics.filter(t => t.group === group).map(t =>
+              <li><a data-private-link href={base + t.slug + '/'}>{t.title}<span aria-hidden="true">→</span></a></li>)}</ul></section>)}
+          </nav>
+        )}
+      </div>
+    </main>
+    <script>
+      const bytes = (value: string) => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+      async function openGuide() {
+        const fragment = location.hash;
+        const keyText = new URLSearchParams(fragment.slice(1)).get('key');
+        if (!keyText) return;
+        const guide = document.querySelector<HTMLElement>('[data-guide]')!;
+        const status = document.querySelector<HTMLElement>('#locked')!;
+        try {
+          const key = await crypto.subtle.importKey('raw', bytes(keyText.replace(/-/g, '+').replace(/_/g, '/')), 'AES-GCM', false, ['decrypt']);
+          const data = await crypto.subtle.decrypt({
+            name: 'AES-GCM', iv: bytes(guide.dataset.iv!), additionalData: new TextEncoder().encode(guide.dataset.slug)
+          }, key, bytes(guide.dataset.body!));
+          const content: { copy?: string[], open?: string[] } = JSON.parse(new TextDecoder().decode(data));
+          const copy = document.querySelector('#copy');
+          if (copy) {
+            for (const line of content.copy ?? []) {
+              const paragraph = document.createElement('p');
+              paragraph.textContent = line;
+              copy.append(paragraph);
+            }
+            const pending = document.querySelector<HTMLElement>('#pending')!;
+            for (const line of content.open ?? []) {
+              const item = document.createElement('li');
+              item.textContent = line;
+              pending.querySelector('ul')!.append(item);
+              pending.hidden = false;
+            }
+          }
+          for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-private-link]')) {
+            link.hash = fragment;
+            link.hidden = false;
+          }
+          status.hidden = true;
+          document.querySelector<HTMLElement>('#unlocked')!.hidden = false;
+        } catch {
+          status.textContent = 'This review link could not open the guide. Use the complete private review link.';
+        }
+      }
+      openGuide();
+      window.addEventListener('hashchange', () => location.reload());
+    </script>
+  </body>
+</html>
+<style>
+  header { background: var(--night); color: var(--stucco); }
+  .mast { display: flex; align-items: center; justify-content: space-between; min-height: 5rem; }
+  .mast span { border-left: 1px solid var(--ink-3); padding-left: 1rem; }
+  .guide { max-width: 64rem; padding-block: clamp(2.2rem, 6vw, 5rem); }
+  h1 { font-size: clamp(2.5rem, 6vw, 4.75rem); max-width: 20ch; margin-bottom: 2rem; }
+  .back { display: inline-block; margin-bottom: 1.4rem; }
+  article { max-width: 46rem; }
+  #copy { font-size: clamp(1.1rem, 2vw, 1.35rem); }
+  aside { background: var(--paper); border-left: .3rem solid var(--red-deep); padding: 1.4rem; margin-top: 1.5rem; }
+  h2 { font-size: 1.45rem; }
+  aside ul { padding-left: 1.2rem; margin: .85rem 0 0; }
+  .continue { margin-top: 2.2rem; border-top: 1px solid var(--line-strong); padding-top: 1.2rem; }
+  .topics { display: grid; gap: 2rem 3rem; }
+  .topics h2 { border-top: .2rem solid var(--red-deep); padding-top: 1rem; }
+  .topics ul { list-style: none; padding: 0; margin: .65rem 0 0; }
+  .topics a { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-height: 3rem; padding: .6rem 0; text-decoration: none; border-bottom: 1px solid var(--line); }
+  .topics a:hover { text-decoration: underline; }
+  .topics a span { color: var(--red-deep); }
+  @media (min-width: 43rem) { .topics { grid-template-columns: 1fr 1fr; } }
+</style>
