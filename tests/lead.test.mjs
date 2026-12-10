@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from '../api/lead.js';
+import handler, { CONSENT_SENTENCE } from '../api/lead.js';
 
 const GHL_UPSERT_URL = 'https://services.leadconnectorhq.com/contacts/upsert';
 const GHL_NOTES_PREFIX = 'https://services.leadconnectorhq.com/contacts/';
@@ -223,3 +223,106 @@ test('neither GHL nor webhook configured returns 503 without calling fetch', asy
   assert.deepEqual(res.jsonBody, { ok: false, error: 'lead webhook not configured' });
   assert.equal(calls.length, 0);
 });
+
+test('test-lead detection adds test-lead tag for TEST name, +killuatest@, @example.com/.org/.net, and 555-01xx phones', async (t) => {
+  useCleanEnv(t, {
+    GHL_TOKEN: 'unit-test-stub',
+    GHL_LOCATION_ID: 'loc-unit-test',
+  });
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'log', () => {});
+
+  const cases = [
+    ['real homeowner lead', {}, false],
+    ['555 phone outside 01xx range', { phone: '(559) 555-0242' }, false],
+    ['first name TEST', { first_name: 'TEST' }, true],
+    ['first name test (lowercase)', { first_name: 'test' }, true],
+    ['+killuatest@ email', { email: 'elena+killuatest@killuahome.test' }, true],
+    ['@example.com email', { email: 'elena@example.com' }, true],
+    ['@example.org email', { email: 'elena@example.org' }, true],
+    ['@example.net email', { email: 'elena@example.net' }, true],
+    ['555-0100 phone', { phone: '(559) 555-0100' }, true],
+    ['555-0142 phone', { phone: '209-555-0142' }, true],
+    ['555-0199 phone with +1', { phone: '+16615550199' }, true],
+  ];
+
+  for (const [label, overrides, shouldBeTest] of cases) {
+    await t.test(label, async (st) => {
+      const { calls } = mockFetchRoutes(st, [
+        [GHL_UPSERT_URL, () => jsonResponse(200, { contact: { id: 'cnt_tag' } })],
+        [`${GHL_NOTES_PREFIX}cnt_tag/notes`, () => jsonResponse(201, { note: { id: 'note_tag' } })],
+      ]);
+
+      const res = await postLead(baseLead(overrides));
+      assert.equal(res.statusCode, 200);
+      const tags = calls[0].body.tags;
+      assert.ok(tags.includes('website-lead'));
+      assert.ok(tags.includes('service:solar_installation'));
+      assert.equal(tags.includes('test-lead'), shouldBeTest, `${label}: unexpected test-lead tag in ${JSON.stringify(tags)}`);
+    });
+  }
+});
+
+test('ad-page leads get website-ad-page tag and source "Killua Home website (ad page)"', async (t) => {
+  useCleanEnv(t, {
+    GHL_TOKEN: 'unit-test-stub',
+    GHL_LOCATION_ID: 'loc-unit-test',
+  });
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'log', () => {});
+
+  const { calls } = mockFetchRoutes(t, [
+    [GHL_UPSERT_URL, () => jsonResponse(200, { contact: { id: 'cnt_ad' } })],
+    [`${GHL_NOTES_PREFIX}cnt_ad/notes`, () => jsonResponse(201, { note: { id: 'note_ad' } })],
+  ]);
+
+  const adRes = await postLead(baseLead({ form_id: 'go-solar-savings' }));
+  assert.equal(adRes.statusCode, 200);
+  assert.equal(calls[0].body.source, 'Killua Home website (ad page)');
+  assert.ok(calls[0].body.tags.includes('website-ad-page'));
+  assert.ok(calls[0].body.tags.includes('website-lead'));
+
+  const siteRes = await postLead(baseLead({ form_id: 'quote-contact' }));
+  assert.equal(siteRes.statusCode, 200);
+  assert.equal(calls[2].body.source, 'Killua Home website');
+  assert.ok(!calls[2].body.tags.includes('website-ad-page'));
+});
+
+test('GHL note includes the consent text and received time', async (t) => {
+  useCleanEnv(t, {
+    GHL_TOKEN: 'unit-test-stub',
+    GHL_LOCATION_ID: 'loc-unit-test',
+    KILLUA_LEAD_WEBHOOK_URL: TEST_WEBHOOK_URL,
+  });
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(console, 'log', () => {});
+
+  const { calls } = mockFetchRoutes(t, [
+    [GHL_UPSERT_URL, () => jsonResponse(200, { contact: { id: 'cnt_note_body' } })],
+    [`${GHL_NOTES_PREFIX}cnt_note_body/notes`, () => jsonResponse(201, { note: { id: 'note_body_1' } })],
+    [TEST_WEBHOOK_URL, () => jsonResponse(200, { ok: true })],
+  ]);
+
+  const before = Date.now();
+  const res = await postLead(baseLead());
+  const after = Date.now();
+
+  assert.equal(res.statusCode, 200);
+  const noteCall = calls.find((c) => c.url === `${GHL_NOTES_PREFIX}cnt_note_body/notes`);
+  const hookCall = calls.find((c) => c.url === TEST_WEBHOOK_URL);
+  assert.ok(noteCall, 'expected GHL note request');
+  assert.ok(hookCall, 'expected webhook request');
+
+  const noteText = noteCall.body.body;
+  assert.ok(
+    noteText.includes(`Consent wording: ${CONSENT_SENTENCE} See our Privacy Policy and texting terms.`),
+    `note missing server consent wording:\n${noteText}`
+  );
+
+  const timeMatch = noteText.match(/Consent to calls and texts: yes, (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)/);
+  assert.ok(timeMatch, `note missing ISO received_at timestamp:\n${noteText}`);
+  const receivedMs = Date.parse(timeMatch[1]);
+  assert.ok(receivedMs >= before && receivedMs <= after, 'received_at timestamp outside request window');
+  assert.equal(timeMatch[1], hookCall.body.received_at);
+});
+
