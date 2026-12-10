@@ -272,7 +272,11 @@ async function ghlDeliver(lead) {
     headers,
     body: JSON.stringify({ body: lines.join('\n') }),
     signal: AbortSignal.timeout(5000),
-  }).catch((e) => console.error('ghl note failed', lead.lead_id, String(e)));
+  })
+    .then((nr) => {
+      if (!nr.ok) throw new Error(`ghl note ${nr.status}`);
+    })
+    .catch((e) => console.error('ghl note failed', lead.lead_id, String(e)));
   return `contact ${id}`;
 }
 

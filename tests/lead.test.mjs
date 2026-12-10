@@ -326,3 +326,42 @@ test('GHL note includes the consent text and received time', async (t) => {
   assert.equal(timeMatch[1], hookCall.body.received_at);
 });
 
+test('GHL note failure (HTTP error or network error) logs error and does not fail the lead', async (t) => {
+  useCleanEnv(t, {
+    GHL_TOKEN: 'unit-test-stub',
+    GHL_LOCATION_ID: 'loc-unit-test',
+  });
+  t.mock.method(console, 'log', () => {});
+
+  await t.test('note HTTP 500 still returns 200 and logs ghl note failed', async (st) => {
+    const errMock = st.mock.method(console, 'error', () => {});
+    mockFetchRoutes(st, [
+      [GHL_UPSERT_URL, () => jsonResponse(200, { contact: { id: 'cnt_note_500' } })],
+      [`${GHL_NOTES_PREFIX}cnt_note_500/notes`, () => jsonResponse(500, { message: 'Internal Server Error' })],
+    ]);
+
+    const res = await postLead(baseLead());
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.jsonBody?.ok, true);
+    assert.equal(errMock.mock.callCount(), 1);
+    assert.equal(errMock.mock.calls[0].arguments[0], 'ghl note failed');
+    assert.equal(errMock.mock.calls[0].arguments[1], '11111111-2222-4333-8444-555555555555');
+    assert.match(String(errMock.mock.calls[0].arguments[2]), /ghl note 500/);
+  });
+
+  await t.test('note network rejection still returns 200 and logs ghl note failed', async (st) => {
+    const errMock = st.mock.method(console, 'error', () => {});
+    mockFetchRoutes(st, [
+      [GHL_UPSERT_URL, () => jsonResponse(200, { contact: { id: 'cnt_note_net' } })],
+      [`${GHL_NOTES_PREFIX}cnt_note_net/notes`, () => Promise.reject(new Error('socket hang up'))],
+    ]);
+
+    const res = await postLead(baseLead());
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.jsonBody?.ok, true);
+    assert.equal(errMock.mock.callCount(), 1);
+    assert.equal(errMock.mock.calls[0].arguments[0], 'ghl note failed');
+    assert.equal(errMock.mock.calls[0].arguments[1], '11111111-2222-4333-8444-555555555555');
+    assert.match(String(errMock.mock.calls[0].arguments[2]), /socket hang up/);
+  });
+});
