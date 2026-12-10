@@ -133,6 +133,13 @@ const sections = [
   .mast-inner, nav, .guide-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .mast-inner { padding-block: 1rem; }
   nav { flex-wrap: wrap; gap: .4rem 1.65rem; }
+  .skip, nav a, figcaption a, .guide-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  nav a { justify-content: center; }
   nav a, .guide-footer a { font-size: .875rem; font-weight: 600; text-underline-offset: .3em; }
   nav a { text-decoration: none; }
   nav a:hover { text-decoration: underline; }
