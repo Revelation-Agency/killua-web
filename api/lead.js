@@ -8,7 +8,12 @@
  * de-duplicate it against the pixel.
  *
  * Environment (Vercel project settings, never committed):
- *   KILLUA_LEAD_WEBHOOK_URL       required; where leads go
+ *   GHL_TOKEN + GHL_LOCATION_ID   Killua's GoHighLevel sub-account; the lead is
+ *                                 upserted as a contact tagged "website-lead",
+ *                                 which starts Killua's new-lead workflow
+ *   KILLUA_LEAD_WEBHOOK_URL       optional second copy (n8n or a catcher)
+ * At least one of the two must accept the lead, or the visitor is told it
+ * did not go through.
  *   KILLUA_LEAD_WEBHOOK_SECRET    optional; HMAC-SHA256 of the body in X-Killua-Signature
  *   PUBLIC_META_PIXEL_ID + META_CAPI_TOKEN          optional; Meta server events
  *   META_TEST_EVENT_CODE, META_GRAPH_VERSION        optional
@@ -207,6 +212,78 @@ async function tiktokEvents(lead, extra) {
   return r.ok ? 'sent' : `error ${r.status}`;
 }
 
+const GHL = 'https://services.leadconnectorhq.com';
+
+/** The lead as Killua's GoHighLevel sees it: one contact, tagged, with a note. */
+async function ghlDeliver(lead) {
+  const token = process.env.GHL_TOKEN;
+  const locationId = process.env.GHL_LOCATION_ID;
+  if (!token || !locationId) return 'skipped';
+  const headers = {
+    authorization: `Bearer ${token}`,
+    version: '2021-07-28',
+    'content-type': 'application/json',
+    accept: 'application/json',
+  };
+  const tags = ['website-lead', `service:${lead.service}`];
+  if (lead.source === 'website_ad_page') tags.push('website-ad-page');
+  if (lead.test) tags.push('test-lead');
+  const r = await fetch(`${GHL}/contacts/upsert`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      locationId,
+      firstName: lead.first_name,
+      lastName: lead.last_name,
+      email: lead.email,
+      phone: lead.phone,
+      address1: lead.street,
+      city: lead.city,
+      state: lead.state,
+      postalCode: lead.zip,
+      country: 'US',
+      source: lead.source === 'website_ad_page' ? 'Killua Home website (ad page)' : 'Killua Home website',
+      tags,
+    }),
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!r.ok) throw new Error(`ghl upsert ${r.status}`);
+  const id = (await r.json().catch(() => ({})))?.contact?.id;
+  if (!id) throw new Error('ghl upsert: no contact id');
+  const lines = [
+    `Website lead ${lead.lead_id}${lead.test ? ' (TEST)' : ''}`,
+    `Service: ${lead.service}`,
+    `Homeowner: ${lead.homeowner}`,
+    lead.monthly_bill && `Monthly bill: ${lead.monthly_bill}`,
+    lead.roof_age && `Roof age: ${lead.roof_age}`,
+    lead.panel_location && `Panel: ${lead.panel_location}`,
+    lead.ev_make && `EV: ${lead.ev_make}`,
+    lead.problem_description && `Problem: ${lead.problem_description}`,
+    lead.best_time_to_call && `Best time to call: ${lead.best_time_to_call}`,
+    lead.notes && `Notes: ${lead.notes}`,
+    `Page: ${lead.page_url || lead.landing_page}`,
+    (lead.utm_source || lead.utm_campaign) && `UTM: ${[lead.utm_source, lead.utm_medium, lead.utm_campaign].filter(Boolean).join(' / ')}`,
+    `Consent to calls and texts: yes, ${lead.received_at}`,
+    `Consent wording: ${lead.consent_text}`,
+  ].filter(Boolean);
+  // The contact is already in; a failed note is logged, never a lost lead.
+  await fetch(`${GHL}/contacts/${id}/notes`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ body: lines.join('\n') }),
+    signal: AbortSignal.timeout(5000),
+  }).catch((e) => console.error('ghl note failed', lead.lead_id, String(e)));
+  return `contact ${id}`;
+}
+
+async function webhookDeliver(payload, headers) {
+  const url = process.env.KILLUA_LEAD_WEBHOOK_URL;
+  if (!url) return 'skipped';
+  const r = await fetch(url, { method: 'POST', headers, body: payload, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error(`webhook ${r.status}`);
+  return 'sent';
+}
+
 /** A plain page for the no-JavaScript form, for every way a send can fail. */
 function page(res, status) {
   const [title, text] =
@@ -267,8 +344,10 @@ export default async function handler(req, res) {
   if (bad.length && isForm) return page(res, 422);
   if (bad.length) return res.status(422).json({ ok: false, error: 'invalid', fields: bad });
 
-  const url = process.env.KILLUA_LEAD_WEBHOOK_URL;
-  if (!url) return isForm ? page(res, 503) : res.status(503).json({ ok: false, error: 'lead webhook not configured' });
+  const ghlReady = Boolean(process.env.GHL_TOKEN && process.env.GHL_LOCATION_ID);
+  if (!ghlReady && !process.env.KILLUA_LEAD_WEBHOOK_URL) {
+    return isForm ? page(res, 503) : res.status(503).json({ ok: false, error: 'lead webhook not configured' });
+  }
 
   // One id per submission, reused by the browser on a retry, so a lead that
   // reached the webhook just before a timeout can be de-duplicated downstream.
@@ -300,11 +379,13 @@ export default async function handler(req, res) {
     headers['x-killua-signature'] = createHmac('sha256', process.env.KILLUA_LEAD_WEBHOOK_SECRET).update(payload).digest('hex');
   }
 
-  try {
-    const r = await fetch(url, { method: 'POST', headers, body: payload, signal: AbortSignal.timeout(9000) });
-    if (!r.ok) throw new Error(`webhook ${r.status}`);
-  } catch (err) {
-    console.error('lead forward failed', lead.lead_id, String(err));
+  // Both copies go at once. The lead counts as delivered if either one took it.
+  const [ghl, hook] = await Promise.allSettled([ghlDeliver(lead), webhookDeliver(payload, headers)]);
+  const took = (s) => s.status === 'fulfilled' && s.value !== 'skipped';
+  for (const [name, s] of [['ghl', ghl], ['webhook', hook]]) {
+    if (s.status === 'rejected') console.error('lead forward failed', name, lead.lead_id, String(s.reason));
+  }
+  if (!took(ghl) && !took(hook)) {
     return isForm ? page(res, 502) : res.status(502).json({ ok: false, error: 'could not deliver lead' });
   }
 
@@ -314,7 +395,7 @@ export default async function handler(req, res) {
     withTimeout(tiktokEvents(lead, extra), 2500),
   ]);
   const status = (s) => (s.status === 'fulfilled' ? s.value : `error ${s.reason?.message || ''}`.trim());
-  console.log('lead delivered', lead.lead_id, lead.service, lead.test ? 'test' : 'real', 'meta', status(meta), 'tiktok', status(tiktok));
+  console.log('lead delivered', lead.lead_id, lead.service, lead.test ? 'test' : 'real', 'ghl', status(ghl), 'webhook', status(hook), 'meta', status(meta), 'tiktok', status(tiktok));
 
   if (isForm) {
     res.setHeader('Location', `/thank-you/?service=${encodeURIComponent(lead.service)}`);
