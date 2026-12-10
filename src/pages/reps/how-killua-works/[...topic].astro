@@ -98,7 +98,13 @@ const next = topics[position + 1];
   .mast span { border-left: 1px solid var(--ink-3); padding-left: 1rem; }
   .guide { max-width: 64rem; padding-block: clamp(2.2rem, 6vw, 5rem); }
   h1 { font-size: clamp(2.5rem, 6vw, 4.75rem); max-width: 20ch; margin-bottom: 2rem; }
-  .back { display: inline-block; margin-bottom: 1.4rem; }
+  .back, .continue a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .back { margin-bottom: 1.4rem; }
   article { max-width: 46rem; }
   #copy { font-size: clamp(1.1rem, 2vw, 1.35rem); }
   aside { background: var(--paper); border-left: .3rem solid var(--red-deep); padding: 1.4rem; margin-top: 1.5rem; }

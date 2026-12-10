@@ -2,7 +2,7 @@
 import Site from '../../layouts/Site.astro';
 import Photo from '../../components/site/Photo.astro';
 ---
-<Site title="Solar sales reps | Killua Home" description="Explore the rep relationship with Killua Home. Start with an intro call, then learn how registration and onboarding work." variant="go" darkHeader motion={false} quoteHref="#booking" quoteLabel="Book an intro call">
+<Site title="Solar sales reps | Killua Home" description="Explore the rep relationship with Killua Home. Start with an intro call, then learn how registration and onboarding work." variant="go" darkHeader motion={false} quoteHref="#booking" quoteLabel="Book an intro call" bodyClass="recruiting-page">
   <section class="page-hero recruiting">
     <div class="shell">
       <div class="intro">
@@ -29,6 +29,22 @@ import Photo from '../../components/site/Photo.astro';
   </section>
 </Site>
 <style>
+  :global(.recruiting-page .skip),
+  :global(.recruiting-page .site-header a[href]),
+  :global(.recruiting-page .site-footer a),
+  :global(.recruiting-page .site-footer button) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  :global(.recruiting-page .skip),
+  :global(.recruiting-page .site-footer a),
+  :global(.recruiting-page .site-footer button) {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+  }
+  :global(.recruiting-page .header-phone) { align-content: center; }
+  :global(.recruiting-page .foot-legal) { align-items: center; }
   .intro { display: grid; justify-items: start; gap: 1.35rem; }
   .intro p, #booking p { margin: 0; }
   .recruiting .photo { aspect-ratio: 4 / 3; }
