@@ -2,12 +2,12 @@
   "redirects": [
     {
       "source": "/reps/book",
-      "destination": "https://api.leadconnectorhq.com/widget/bookings/robin-solar-appointments",
+      "destination": "https://api.leadconnectorhq.com/widget/bookings/rep-intro-call-with-robin",
       "statusCode": 302
     },
     {
       "source": "/reps/book/",
-      "destination": "https://api.leadconnectorhq.com/widget/bookings/robin-solar-appointments",
+      "destination": "https://api.leadconnectorhq.com/widget/bookings/rep-intro-call-with-robin",
       "statusCode": 302
     }
   ]
