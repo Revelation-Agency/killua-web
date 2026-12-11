@@ -24,6 +24,7 @@ interface Props {
   quoteLabel?: string;
   motion?: boolean;
   preloadImage?: string;
+  bodyClass?: string;
 }
 
 const {
@@ -36,6 +37,7 @@ const {
   quoteLabel = 'Get a quote',
   motion = variant === 'main',
   preloadImage,
+  bodyClass,
 } = Astro.props;
 
 const env = import.meta.env;
@@ -107,7 +109,7 @@ const callIcon =
       </script>
     )}
   </head>
-  <body class="has-callbar">
+  <body class:list={['has-callbar', bodyClass]}>
     <div class="scroll-progress" aria-hidden="true"></div>
     <a class="skip" href="#main">Skip to content</a>
     <Header variant={variant} dark={darkHeader} quoteHref={quoteHref} />

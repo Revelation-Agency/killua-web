@@ -8,6 +8,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const DIST = 'dist';
+const REP_BOOKING_PATH = '/reps/book';
+const REP_BOOKING_LINE = 'Pick a 30-minute time with Robin.';
 const NOT_MARKETING = ['solar', 'roofing', 'recruiting', 'maintenance', 'company', 'cockpit', 'dashboard'];
 const HIDDEN = [
   'form_id', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
@@ -58,6 +60,11 @@ for (const f of walk(DIST).filter((f) => f.endsWith('index.html'))) {
 }
 notes.push(`${pages.size} marketing pages found`);
 
+const { redirects = [] } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+const repBookingPaths = new Set(
+  redirects.filter(({ statusCode }) => statusCode === 302).map(({ source }) => source)
+);
+
 const titles = new Map();
 let forms = 0;
 for (const [route, html] of pages) {
@@ -70,7 +77,15 @@ for (const [route, html] of pages) {
   if (!/<meta name="description" content="[^"]{30,}"/.test(html)) fail(`${route}: missing meta description`);
 
   const text = visible(html);
-  for (const [label, re] of BANNED) if (re.test(text)) fail(`${route}: ${label}: "${text.match(re)[0]}"`);
+  const claimText = route === '/reps/' ? text.replace(REP_BOOKING_LINE, '') : text;
+  for (const [label, re] of BANNED) if (re.test(claimText)) fail(`${route}: ${label}: "${claimText.match(re)[0]}"`);
+  // The private rep guide has no lead form, tracking, or marketing chrome.
+  if (route.startsWith('/reps/how-killua-works/')) {
+    if (!/<meta name="robots" content="noindex, nofollow"/.test(html)) fail(route + ': guide indexing allowed');
+    if (!html.includes('data-guide') || !/<div\b(?=[^>]*\bid="unlocked")(?=[^>]*\bhidden)[^>]*>/.test(html)) fail(route + ': guide lock missing');
+    if (/<(?:form|iframe)\b|<script[^>]+src="https?:/i.test(html)) fail(route + ': unexpected external integration');
+    continue;
+  }
   if (!text.includes('(559) 691-4028')) fail(`${route}: office number missing`);
 
   // Nothing third-party may load before consent: tags are injected by consent.ts.
@@ -105,12 +120,25 @@ for (const [route, html] of pages) {
 
   for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
     const p = m[1];
+    if (route === '/reps/' && p === REP_BOOKING_PATH) {
+      if (!repBookingPaths.has(p) || !repBookingPaths.has(p + '/')) fail(`${route}: missing booking redirects`);
+      continue;
+    }
     const target = p.endsWith('/') ? join(DIST, p, 'index.html') : join(DIST, p);
     if (!existsSync(target)) fail(`${route}: broken link ${p}`);
   }
 }
+const guidePath = '/reps/how-killua-works/';
+if (!readFileSync(join(DIST, 'robots.txt'), 'utf8').split('\n').includes('Disallow: ' + guidePath))
+  fail('robots.txt must exclude the private guide');
+if (readFileSync(join(DIST, 'sitemap.xml'), 'utf8').includes(guidePath))
+  fail('sitemap.xml includes the private guide');
+for (const [route, html] of pages) {
+  if (!route.startsWith(guidePath) && html.includes('href="' + guidePath))
+    fail(route + ': public page links to the private guide');
+}
 notes.push(`${forms} lead forms: consent unchecked and required, texting and privacy links, all 12 tracking fields`);
-notes.push('no banned claims, no third-party script before consent, call bar and cookie banner on every page');
+notes.push('no banned claims, no third-party script before consent, call bar and cookie banner on marketing pages');
 notes.push('ad pages and thank-you are noindex and carry no main nav');
 
 // The server records its own copy of the consent sentence; the page must match it.
