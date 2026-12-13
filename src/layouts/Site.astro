@@ -41,13 +41,15 @@ const {
 } = Astro.props;
 
 const env = import.meta.env;
+// Settings pasted into Vercel sometimes carry a stray space; blank means "off".
+const setting = (v: unknown) => String(v ?? '').trim();
 const cfg = {
-  metaPixel: env.PUBLIC_META_PIXEL_ID || '',
-  tiktokPixel: env.PUBLIC_TIKTOK_PIXEL_ID || '',
-  ga4: env.PUBLIC_GA4_ID || '',
-  gads: env.PUBLIC_GOOGLE_ADS_ID || '',
-  gadsLeadLabel: env.PUBLIC_GOOGLE_ADS_LEAD_LABEL || '',
-  mapsKey: env.PUBLIC_GOOGLE_MAPS_KEY || '',
+  metaPixel: setting(env.PUBLIC_META_PIXEL_ID),
+  tiktokPixel: setting(env.PUBLIC_TIKTOK_PIXEL_ID),
+  ga4: setting(env.PUBLIC_GA4_ID),
+  gads: setting(env.PUBLIC_GOOGLE_ADS_ID),
+  gadsLeadLabel: setting(env.PUBLIC_GOOGLE_ADS_LEAD_LABEL),
+  mapsKey: setting(env.PUBLIC_GOOGLE_MAPS_KEY),
 };
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://www.killuahome.com').href;
 const socialImage = await getImage({ src: socialPhoto, width: 1200, format: 'jpg', quality: 75 });
