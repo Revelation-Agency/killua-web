@@ -25,6 +25,8 @@ interface Props {
   motion?: boolean;
   preloadImage?: string;
   bodyClass?: string;
+  /** Where the footer's texting terms link points. */
+  textingHref?: string;
 }
 
 const {
@@ -38,6 +40,7 @@ const {
   motion = variant === 'main',
   preloadImage,
   bodyClass,
+  textingHref,
 } = Astro.props;
 
 const env = import.meta.env;
@@ -116,7 +119,7 @@ const callIcon =
     <main id="main">
       <slot />
     </main>
-    <Footer variant={variant} />
+    <Footer variant={variant} textingHref={textingHref} />
 
     <div class="callbar" data-callbar>
       <a class="btn btn-ghost" href={site.phoneHref}><Fragment set:html={callIcon} />Call</a>

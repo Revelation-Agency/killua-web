@@ -1,0 +1,116 @@
+---
+/**
+ * Texting terms for the rep recruiting program (the Killua Recruiting GHL
+ * sub-account). This is the "Terms URL" for that A2P 10DLC campaign, so its
+ * wording must match the campaign text filed in GoHighLevel: program name,
+ * message types, frequency, opt-in on our own forms only, STOP and HELP, and the
+ * no-sharing clause. Change the filing and this page together.
+ *
+ * It is a public page and must stay indexable: carrier reviewers open it.
+ * The homeowner program has its own page at /solar/sms/.
+ */
+import Site from '../../layouts/Site.astro';
+import { CARRIER_DISCLOSURE, COST_DISCLOSURE, NO_SHARING_CLAUSE } from '../../data/company';
+import { site } from '../../data/site';
+
+const effective = 'December 13, 2026';
+const program = 'Killua Rep Recruiting Texts';
+const helpPhone = '(559) 201-7026';
+const helpPhoneHref = 'tel:+15592017026';
+const frequency = 'Message frequency varies. You will usually get 2 to 6 messages a month.';
+const messageTypes =
+  'Confirmations and reminders for your rep intro call, answers to questions you send us, and next steps in onboarding, such as signing the rep agreement, sending your W-9 and finishing your onboarding checklist.';
+const consentBox =
+  'I agree to receive text messages from Killua Home about my sales rep inquiry, my intro call and onboarding. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help. Consent is not required to work with us. See our Privacy Policy and Texting Terms.';
+const optInReply =
+  "Killua Home: Thanks for your interest in our sales rep role. You'll get texts about your intro call and onboarding. Msg frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to opt out.";
+const helpReply =
+  'Killua Home rep recruiting: For help, call or text 559-201-7026 or visit killuahome.com/reps. Msg & data rates may apply. Reply STOP to opt out.';
+const stopReply =
+  "Killua Home: You're unsubscribed and won't get any more texts from us. Reply START to sign up again.";
+---
+
+<Site
+  title="Texting Terms for Sales Reps | Killua Home"
+  description="Terms for Killua Rep Recruiting Texts: who gets them, what we send, how often, what it costs, and how to stop with STOP or get help with HELP."
+  variant="go"
+  darkHeader
+  motion={false}
+  quoteHref="/reps/#booking"
+  quoteLabel="Book an intro call"
+  textingHref="/reps/sms/"
+  bodyClass="recruiting-page"
+>
+  <section class="section">
+    <div class="shell prose">
+      <span class="label">Sales reps</span>
+      <h1 class="terms-title">Texting terms for sales reps</h1>
+      <p><strong>Effective {effective}.</strong> These terms cover <strong>{program}</strong>, the text messages {site.brand} sends to people who asked to learn about working with us as independent sales representatives. {site.brand} is a registered name of {site.legalName}, {site.street}, {site.cityLine}.</p>
+      <p>Homeowners asking about solar have a separate program, covered on our <a href="/solar/sms/">solar texting terms</a> page.</p>
+
+      <h2>Program details</h2>
+      <div class="table-scroll">
+        <table>
+          <caption>{program} program details</caption>
+          <tbody>
+            <tr><th scope="row">Program name</th><td>{program}</td></tr>
+            <tr><th scope="row">Sent by</th><td>{site.brand} ({site.legalName})</td></tr>
+            <tr><th scope="row">Who it is for</th><td>People who booked a rep intro call or filled out our rep onboarding form and checked the texting consent box.</td></tr>
+            <tr><th scope="row">Message types</th><td>{messageTypes}</td></tr>
+            <tr><th scope="row">Message frequency</th><td>{frequency}</td></tr>
+            <tr><th scope="row">Cost</th><td>{COST_DISCLOSURE} {site.brand} does not charge you for these messages.</td></tr>
+            <tr><th scope="row">Opt out</th><td>Reply STOP to any message. We send one confirmation and then no more messages, unless you sign up again.</td></tr>
+            <tr><th scope="row">Help</th><td>Reply HELP to any message, call or text <a href={helpPhoneHref}>{helpPhone}</a>, or email <a href={site.emailHref}>{site.email}</a>.</td></tr>
+            <tr><th scope="row">Carriers</th><td>{CARRIER_DISCLOSURE}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>How you sign up</h2>
+      <p>You only get these texts if you ask for them on one of our own forms:</p>
+      <ul>
+        <li>The booking form for a rep intro call, at <a href="https://www.killuahome.com/reps/book">killuahome.com/reps/book</a>.</li>
+        <li>Our rep onboarding form.</li>
+      </ul>
+      <p>On both forms you enter your name and mobile number and check a consent box. The box is never checked for you. It reads:</p>
+      <blockquote class="consent-quote">{consentBox}</blockquote>
+      <p>Consent is not a condition of working with us. You can leave the box unchecked and still book a call or join as a rep. We keep a record of the date, time and form for every sign up.</p>
+      <p>We do not send cold texts. We do not buy or rent phone lists, and we never text a number that did not sign up.</p>
+
+      <h2>What the texts look like</h2>
+      <p>The first text after you sign up:</p>
+      <blockquote class="consent-quote">{optInReply}</blockquote>
+      <p>When you reply HELP:</p>
+      <blockquote class="consent-quote">{helpReply}</blockquote>
+      <p>When you reply STOP:</p>
+      <blockquote class="consent-quote">{stopReply}</blockquote>
+
+      <h2>Stopping and starting</h2>
+      <p>Reply STOP, STOPALL, UNSUBSCRIBE, CANCEL, END or QUIT to any message to opt out. Reply START, YES or UNSTOP to sign up again. Reply HELP or INFO for help. You can also email <a href={site.emailHref}>{site.email}</a> or call <a href={helpPhoneHref}>{helpPhone}</a> and ask us to remove your number. Opting out does not change your rep agreement, and we can still reach you by phone or email about work already under way.</p>
+
+      <h2>Your mobile number and privacy</h2>
+      <p>{NO_SHARING_CLAUSE}</p>
+      <p>We do not sell your mobile number or share it with anyone for their marketing. We use it only to send the messages described here. Read our <a href="/privacy/">Privacy Policy</a> for how we handle the rest of your information.</p>
+
+      <h2>Your number</h2>
+      <p>By signing up you confirm that the mobile number is yours, or that you are allowed to use it and receive texts on it. If your number changes, tell us at <a href={site.emailHref}>{site.email}</a> so we stop texting the old one.</p>
+
+      <h2>Changes and contact</h2>
+      <p>We may update these terms. The effective date at the top shows the latest version. Questions about the program go to <a href={site.emailHref}>{site.email}</a> or <a href={helpPhoneHref}>{helpPhone}</a>. These terms are governed by California law.</p>
+      <p><a class="btn btn-red" href="/reps/#booking">Back to the rep page</a></p>
+    </div>
+  </section>
+</Site>
+<style>
+  .terms-title { font-size: clamp(2.1rem, 5vw, 3.2rem); margin: 1rem 0; }
+  .table-scroll { overflow-x: auto; margin: 1rem 0 1.5rem; }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; font-weight: 700; padding-bottom: .5rem; }
+  th, td { text-align: left; vertical-align: top; padding: .7rem .6rem; border-top: 1px solid rgba(0, 0, 0, .12); }
+  th { width: 34%; font-weight: 650; }
+  .consent-quote { margin: .5rem 0 1.25rem; padding: .9rem 1.1rem; border-left: 4px solid var(--red); background: var(--paper); font-style: normal; }
+  @media (max-width: 30rem) {
+    th, td { display: block; width: auto; border-top: 0; padding: .2rem 0; }
+    tr { display: block; padding: .7rem 0; border-top: 1px solid rgba(0, 0, 0, .12); }
+  }
+</style>
