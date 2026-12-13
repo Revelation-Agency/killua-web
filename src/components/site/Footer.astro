@@ -3,8 +3,9 @@ import { cities, services, site } from '../../data/site';
 
 interface Props {
   variant: 'main' | 'go';
+  textingHref?: string;
 }
-const { variant } = Astro.props;
+const { variant, textingHref = '/solar/sms/' } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -50,7 +51,7 @@ const year = new Date().getFullYear();
       <a href="/privacy/">Privacy Policy</a>
       <a href="/privacy/#do-not-sell">Do Not Sell or Share My Personal Information</a>
       <button type="button" data-cookie-prefs>Cookie preferences</button>
-      {variant === 'go' && <a href="/solar/sms/">Texting terms</a>}
+      {variant === 'go' && <a href={textingHref}>Texting terms</a>}
     </div>
     <p class="imagery-note">Concept imagery illustrates our services and is not a portfolio of completed installations.</p>
   </div>
