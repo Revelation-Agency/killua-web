@@ -14,7 +14,8 @@
     "verify:site": "node scripts/verify-site.mjs",
     "verify:leads": "node scripts/verify-lead-flow.mjs",
     "slop": "node scripts/slop-gate.mjs",
-    "serve:local": "node scripts/serve-local.mjs"
+    "serve:local": "node scripts/serve-local.mjs",
+    "test:lead": "node --test tests/lead.test.mjs"
   },
   "devDependencies": {
     "astro": "^5.0.0"
