@@ -26,6 +26,25 @@ live in this drawer and are kept strictly apart:
 | Motion | `src/scripts/motion.ts` (GSAP, ScrollTrigger, SplitText, Lenis), `scene.ts` (the roofline drawing). `/go/` pages load none of it. |
 | React Bits | `src/components/react-bits/` (SpotlightCard, LightRays), MIT + Commons Clause: fine on this site, never resell |
 
+### Tracking settings
+
+Set these in Vercel (Project Settings, Environment Variables, Production) and redeploy.
+They are read at build time; a blank one means that tag never loads and nothing errors.
+All tags load through the cookie banner (`src/scripts/consent.ts`): analytics consent for
+GA4, advertising consent for Google Ads and Meta, and a Global Privacy Control signal keeps
+advertising off. Lead events fire only after `/api/lead` answers ok, once, on `/thank-you/`.
+
+| Setting | What goes in it |
+|---|---|
+| `PUBLIC_GA4_ID` | GA4 measurement ID (`G-…`). Turns on GA4 page views and the `generate_lead` event. |
+| `PUBLIC_GOOGLE_ADS_ID` | Google Ads conversion ID (`AW-…`). Loads the Ads tag. |
+| `PUBLIC_GOOGLE_ADS_LEAD_LABEL` | Conversion label of the Ads "lead" action (the part after the `/` in `send_to`). Needs `PUBLIC_GOOGLE_ADS_ID`. |
+| `PUBLIC_META_PIXEL_ID` | Meta pixel ID. Turns on PageView and the `Lead` event (same event id as the server's Conversions API send, so Meta de-duplicates). |
+| `PUBLIC_TIKTOK_PIXEL_ID` | TikTok pixel ID. Turns on page views and `SubmitForm` on a lead. |
+
+`npm run build && npm run test:tracking` checks all of this in a real browser, offline,
+with made-up IDs (needs global Playwright).
+
 Checks, all run by `.github/workflows/slop.yml` on every push:
 
 ```bash
