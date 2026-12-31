@@ -4,6 +4,7 @@ import Photo from '../components/site/Photo.astro';
 import Trust from '../components/site/Trust.astro';
 import Faq from '../components/site/Faq.astro';
 import QuoteSection from '../components/site/QuoteSection.astro';
+import BrandVideo from '../components/site/BrandVideo.astro';
 import EnergySystem from '../components/site/EnergySystem.astro';
 import { cities, site, taxCreditFaq } from '../data/site';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -36,6 +37,7 @@ const faqs = [
   <Trust />
   <section class="section intro-section" id="intro">
     <div class="shell intro-grid"><div><p class="eyebrow">01 / THE WHOLE HOME</p><h2 data-split>Good energy starts<br />with a better plan.</h2></div><div class="intro-copy" data-reveal><p>Your roof. Your power. Your next move.</p><p>They work better when someone sees the whole picture. From the roof to the charger in your garage, we help every part work together.</p><a class="line-link" href="/about/">Meet Killua Home <Fragment set:html={arrow}/></a></div></div>
+    <BrandVideo />
   </section>
   <div class="energy-band" data-ambient aria-hidden="true"><div class="energy-band-track">{[0,1].map(()=> <div class="energy-band-set"><span>Built for your everyday.</span><i>↗</i><span class="outline">Powered by possibility.</span><i>↗</i></div>)}</div></div>
   <section class="section service-showcase" id="services">

@@ -1,0 +1,59 @@
+---
+/**
+ * The brand film on the homepage. Nothing downloads until someone presses play:
+ * the still is a lazy photo, the film is preload="none", and it always starts
+ * from a tap, so the sound is on and it never talks by itself.
+ * To take it off the page, remove <BrandVideo /> from pages/index.astro.
+ */
+import Photo from './Photo.astro';
+const base = '/video/killua-home-brand';
+---
+<div class="shell brand-video-shell" data-reveal>
+  <div class="brand-video" data-brand-video>
+    <video controls playsinline preload="none" width="1920" height="1080" aria-label="Killua Home brand video">
+      <source src={`${base}-720.mp4`} type="video/mp4" media="(max-width: 47.99rem)" />
+      <source src={`${base}-1080.mp4`} type="video/mp4" />
+      <track kind="captions" src={`${base}.vtt`} srclang="en" label="English" />
+    </video>
+    <a class="brand-video-cover" href={`${base}-720.mp4`} data-brand-video-play aria-label="Play the Killua Home video with sound, 58 seconds">
+      <Photo name="brand-video-still" alt="" sizes="(min-width: 88rem) 78rem, 100vw" />
+      <span class="brand-video-button" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span>
+      <span class="brand-video-time" aria-hidden="true">Watch, 0:58</span>
+    </a>
+  </div>
+</div>
+<style>
+  .brand-video-shell{margin-top:clamp(2.5rem,5vw,5rem)}
+  .brand-video{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:var(--r);background:var(--night)}
+  .brand-video video{display:block;width:100%;height:100%}
+  .brand-video-cover{position:absolute;inset:0;display:block;color:#fff}
+  .brand-video-cover[hidden]{display:none}
+  .brand-video-cover :global(picture),.brand-video-cover :global(img){display:block;width:100%;height:100%;object-fit:cover}
+  .brand-video-button{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:clamp(4rem,7vw,6rem);aspect-ratio:1;border-radius:50%;background:var(--red);transform:translate(-50%,-50%);box-shadow:0 .5rem 2rem #0006;transition:transform .3s,background .3s}
+  .brand-video-button svg{width:46%}
+  .brand-video-cover:hover .brand-video-button{transform:translate(-50%,-50%) scale(1.06);background:var(--red-deep)}
+  .brand-video-cover:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+  .brand-video-time{position:absolute;top:clamp(.75rem,2vw,1.5rem);left:clamp(.75rem,2vw,1.5rem);padding:.3rem .75rem;border-radius:99px;background:#101315cc;font-size:.8rem;line-height:1.5}
+  @media(max-width:47.99rem){.brand-video-shell{padding-inline:0}.brand-video{border-radius:0}}
+  /* Phone held sideways: fit the whole picture between the header and the call bar. */
+  @media(max-height:31rem) and (orientation:landscape){.brand-video{width:min(100%,calc((100svh - 9.5rem)*16/9));margin-inline:auto}}
+  @media(prefers-reduced-motion:reduce){.brand-video-button{transition:none}}
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-brand-video]').forEach((box) => {
+    const video = box.querySelector('video')!;
+    const cover = box.querySelector<HTMLAnchorElement>('[data-brand-video-play]')!;
+    cover.addEventListener('click', (event) => {
+      event.preventDefault();
+      cover.hidden = true;
+      video.focus({ preventScroll: true });
+      // If the browser refuses, its own play button is right there.
+      video.play().catch(() => {});
+    });
+    video.addEventListener('ended', () => {
+      if (document.fullscreenElement) return;
+      video.currentTime = 0;
+      cover.hidden = false;
+    });
+  });
+</script>
