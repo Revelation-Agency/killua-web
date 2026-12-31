@@ -100,23 +100,23 @@ function loadGtag(c: Choice) {
   if (!first) return;
   const w = window as any;
   w.gtag = w.gtag || gtag;
-  if (!loaded.gtag) {
-    loaded.gtag = true;
-    gtag('consent', 'default', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: 'denied',
-    });
-    addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(first)}`);
-    gtag('js', new Date());
-  }
-  gtag('consent', 'update', {
+  const state = {
     ad_storage: c.ads ? 'granted' : 'denied',
     ad_user_data: c.ads ? 'granted' : 'denied',
     ad_personalization: c.ads ? 'granted' : 'denied',
     analytics_storage: c.analytics ? 'granted' : 'denied',
-  });
+  };
+  if (loaded.gtag) {
+    gtag('consent', 'update', state);
+  } else {
+    loaded.gtag = true;
+    // The choice is already known here, so it is the starting state. Starting
+    // from "denied" and updating sent the first page view as not consented,
+    // which Google Analytics leaves out of its reports.
+    gtag('consent', 'default', state);
+    addScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(first)}`);
+    gtag('js', new Date());
+  }
   if (c.analytics && cfg.ga4) gtag('config', cfg.ga4);
   if (c.ads && cfg.gads) gtag('config', cfg.gads);
 }
