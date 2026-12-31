@@ -47,7 +47,8 @@ const env = import.meta.env;
 const cfg = {
   metaPixel: env.PUBLIC_META_PIXEL_ID || '',
   tiktokPixel: env.PUBLIC_TIKTOK_PIXEL_ID || '',
-  ga4: env.PUBLIC_GA4_ID || '',
+  // Killua Home's own Analytics property. The ID is public; it only runs on the live site.
+  ga4: env.PUBLIC_GA4_ID || (process.env.VERCEL_ENV === 'production' ? 'G-7B6M4CSXRF' : ''),
   gads: env.PUBLIC_GOOGLE_ADS_ID || '',
   gadsLeadLabel: env.PUBLIC_GOOGLE_ADS_LEAD_LABEL || '',
   mapsKey: env.PUBLIC_GOOGLE_MAPS_KEY || '',
